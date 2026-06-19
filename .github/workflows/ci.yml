@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          pip install ansible yamllint
+          ansible-galaxy collection install -r requirements.yml
+
+      - name: Validate YAML
+        run: yamllint .
+
+      - name: Check playbook syntax
+        run: ansible-playbook site.yml --syntax-check

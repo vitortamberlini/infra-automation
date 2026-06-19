@@ -1,0 +1,45 @@
+---
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Deny all incoming traffic by default
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+
+- name: Allow permitted ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"
+
+- name: Enable the firewall
+  community.general.ufw:
+    state: enabled
+
+- name: Disable unused services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ disable_services }}"
+  failed_when: false
+
+- name: Apply secure SSH configuration
+  ansible.builtin.copy:
+    src: ssh_secure.conf
+    dest: /etc/ssh/sshd_config.d/security.conf
+    mode: "0644"
+  notify: Restart SSH
+
+- name: Set password expiration
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^{{ item.key }}"
+    line: "{{ item.key }}\t{{ item.value }}"
+  loop:
+    - { key: "PASS_MAX_DAYS", value: "{{ password_max_days }}" }
+    - { key: "PASS_WARN_AGE", value: "{{ password_warn_days }}" }

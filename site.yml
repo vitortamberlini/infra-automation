@@ -1,0 +1,8 @@
+---
+- name: Configure Linux servers
+  hosts: servers
+  become: true
+  roles:
+    - common
+    - packages
+    - hardening

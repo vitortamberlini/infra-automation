@@ -1,0 +1,27 @@
+---
+base_packages:
+  - vim
+  - curl
+  - git
+  - htop
+
+users:
+  - name: deploy
+    ssh_key: "ssh-ed25519 AAAA...replace-with-your-key deploy@company"
+
+packages_install:
+  - rsync
+packages_remove:
+  - telnet
+
+allowed_ports:
+  - 22
+  - 80
+  - 443
+
+disable_services:
+  - avahi-daemon
+  - cups
+
+password_max_days: 90
+password_warn_days: 14

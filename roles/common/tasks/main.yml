@@ -1,0 +1,35 @@
+---
+- name: Update package cache
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+
+- name: Create admins group
+  ansible.builtin.group:
+    name: admins
+    state: present
+
+- name: Create users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: admins,sudo
+    append: true
+    shell: /bin/bash
+  loop: "{{ users }}"
+
+- name: Add users SSH key
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_key }}"
+  loop: "{{ users }}"
+
+- name: Allow passwordless sudo for the admins group
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/admins
+    content: "%admins ALL=(ALL) NOPASSWD:ALL\n"
+    mode: "0440"
+    validate: visudo -cf %s

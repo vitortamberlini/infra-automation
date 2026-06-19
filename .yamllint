@@ -1,0 +1,9 @@
+---
+extends: default
+rules:
+  line-length: disable
+  truthy:
+    check-keys: false
+  braces:
+    max-spaces-inside: 1
+  document-start: disable

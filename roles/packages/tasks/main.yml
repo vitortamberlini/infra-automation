@@ -1,0 +1,10 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    name: "{{ packages_install }}"
+    state: present
+
+- name: Remove packages
+  ansible.builtin.apt:
+    name: "{{ packages_remove }}"
+    state: absent
